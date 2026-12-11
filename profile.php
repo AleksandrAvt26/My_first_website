@@ -12,9 +12,14 @@
     <nav class="navbar navbar-dark bg-dark p-3">
         <div class="container-fluid">
             <a href="#" class="navbar-brand d-flex align-items-center">
-                <img src="c:\Desktop\Мусор\images.jpg" alt="логотип-сайта" class="me-2">
+                <img src="images.jpeg" alt="логотип-сайта" class="me-2">
                 <span class="text-light">History</span>
             </a>
+            <?php if (isset($_COOKIE['User'])): ?>
+                <form action="/logout.php" method="POST" class="d-flex">
+                    <button class="btn btn-outline-danger" type="submit">Logout</button>
+                </form>
+            <?php endif; ?>
         </div>
     </nav>
     <div class="container mt-5">
@@ -22,13 +27,13 @@
             <div class="story-text">
                 <p>Who respects the little bees, who leaves them in peace, they will not sting you. Bees are gentle creatures when treated with care and kindness. They work hard every day, collecting nectar and making honey. If you approach them calmly and do not disturb their home, they will fly past you without any trouble. Respect nature, respect bees, and they will respect you too. Always remember this simple truth about our buzzing friends.</p>
             </div>
-            <img src="c:\Desktop\Мусор\images (1).jpg" alt="фото_хакера" class="hacker-img">
+            <img src="Untitled.jpeg" alt="фото_хакера" class="hacker-img">
         </div>
         <div class="text-center mt-4">
             <button id="toggleButton" class="btn btn-primary">Open</button>
         </div>
         <div id="extraImage" class="mt-3 text-center" style="display: none;">
-            <img class="hacker-img" src="c:\Desktop\Мусор\images (2).jpg" alt="скрытое_фото">
+            <img class="hacker-img" src="Untitled.png" alt="скрытое_фото">
         </div>
         <div class="mt-5">
             <h2 class="text-center mb-4">Add New Post</h2>
@@ -52,3 +57,39 @@
 <script src="js/script.js"></script>
 </body>
 </html>
+
+<?php
+if (!isset($_COOKIE['User'])) {
+    header('Location: /login.php');
+    exit();
+}
+
+require_once('db.php');
+$link = mysqli_connect('127.0.0.1', 'root', 'kali', 'first');
+
+if(isset($_POST['submit'])) {
+    $title = $_POST['postTitle'];
+    $main_text = $_POST['postContent'];
+
+    if (!$title || !$main_text) die("no data post");
+    $sql = "INSERT INTO posts (title, main_text) VALUES ('$title', '$main_text')";
+
+    if (!mysqli_query($link,$sql)) die("error insert data post");
+
+    if(!empty($_FILES["file"]))
+    {
+        if (((@$_FILES["file"]["type"] == "image/gif") || (@$_FILES["file"]["type"] == "image/jpeg")
+        || (@$_FILES["file"]["type"] == "image/jpg") || (@$_FILES["file"]["type"] == "image/pjpeg")
+        || (@$_FILES["file"]["type"] == "image/x-png") || (@$_FILES["file"]["type"] == "image/png"))
+        && (@$_FILES["file"]["size"] < 102400))
+        {
+            move_uploaded_file($_FILES["file"]["tmp_name"], "upload/" . $_FILES["file"]["name"]);
+            echo "Load in: " . "upload/" . $_FILES["file"]["name"];
+        }
+        else
+        {
+            echo "upload failed!";
+        }
+    }
+}
+?>
